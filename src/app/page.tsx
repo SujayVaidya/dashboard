@@ -10,7 +10,9 @@ import { useShortcuts } from '@/hooks/useShortcuts'
 import { useChecklist } from '@/hooks/useChecklist'
 import { useTileTilt } from '@/hooks/useTileTilt'
 import { useManUtdMatch } from '@/hooks/useManUtdMatch'
+import { usePreferences } from '@/hooks/usePreferences'
 import { AuthModal } from '@/components/dashboard/AuthModal'
+import { PreferencesModal } from '@/components/dashboard/PreferencesModal'
 import { LogoutConfirmModal } from '@/components/dashboard/LogoutConfirmModal'
 import { ShortcutFormModal } from '@/components/dashboard/ShortcutFormModal'
 import { DeleteShortcutModal } from '@/components/dashboard/DeleteShortcutModal'
@@ -30,6 +32,7 @@ export default function Home() {
   const shortcuts = useShortcuts(auth.user, auth.requireAuth)
   const checklist = useChecklist(auth.user, auth.requireAuth)
   const manUtd = useManUtdMatch()
+  const { prefs, togglePref, prefsOpen, openPrefs, closePrefs } = usePreferences(auth.user)
   useTileTilt()
 
   // close modals on escape
@@ -71,6 +74,8 @@ export default function Home() {
 
       <LogoutConfirmModal open={auth.logoutConfirmOpen} onCancel={auth.cancelLogout} onConfirm={auth.confirmLogout} />
 
+      <PreferencesModal open={prefsOpen} prefs={prefs} onToggle={togglePref} onClose={closePrefs} />
+
       <div className="hero" style={{ '--hero-bg-url': `url("${heroBgImg.src}")` } as CSSProperties}>
         <div className="bg-layer l-photo" />
         <div className="bg-layer l-gradient" />
@@ -81,7 +86,7 @@ export default function Home() {
           <div className="topbar">
             <Brand logoSrc={logoImg.src} />
 
-            <MatchPill nextMatch={manUtd.nextMatch} lastMatch={manUtd.lastMatch} loading={manUtd.loading} />
+            {prefs.showMatchPill && <MatchPill nextMatch={manUtd.nextMatch} lastMatch={manUtd.lastMatch} loading={manUtd.loading} />}
 
             <HeaderPill
               time={clock.time}
@@ -98,14 +103,16 @@ export default function Home() {
               tempC={weather.tempC}
               wDesc={weather.wDesc}
               onRefresh={weather.handleRefresh}
+              showWeather={prefs.showWeatherPill}
               user={auth.user}
               onLogout={auth.requestLogout}
               onLogin={auth.openAuthModal}
+              onPreferencesClick={() => auth.requireAuth() && openPrefs()}
             />
           </div>
 
           <div className="content-row">
-            <div className="content-left">
+            <div className={'content-left' + (prefs.showChecklist ? '' : ' full-width')}>
               <LinkGrid
                 items={shortcuts.linksData || []}
                 onEdit={shortcuts.handleEditLink}
@@ -114,17 +121,19 @@ export default function Home() {
               />
             </div>
 
-            <div className="content-right">
-              <ChecklistPanel
-                items={checklist.checklistData}
-                doneCount={checklist.doneCount}
-                checkInput={checklist.checkInput}
-                onCheckInputChange={checklist.setCheckInput}
-                onAdd={checklist.addCheckItem}
-                onToggle={checklist.toggleCheckItem}
-                onDelete={checklist.deleteCheckItem}
-              />
-            </div>
+            {prefs.showChecklist && (
+              <div className="content-right">
+                <ChecklistPanel
+                  items={checklist.checklistData}
+                  doneCount={checklist.doneCount}
+                  checkInput={checklist.checkInput}
+                  onCheckInputChange={checklist.setCheckInput}
+                  onAdd={checklist.addCheckItem}
+                  onToggle={checklist.toggleCheckItem}
+                  onDelete={checklist.deleteCheckItem}
+                />
+              </div>
+            )}
           </div>
         </div>
       </div>

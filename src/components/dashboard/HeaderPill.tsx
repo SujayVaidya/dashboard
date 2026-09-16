@@ -1,7 +1,7 @@
 'use client'
 
 import type { User } from '@supabase/supabase-js'
-import { LoginIcon } from '@/components/icons'
+import { LoginIcon, SettingsIcon } from '@/components/icons'
 
 export function HeaderPill({
   time,
@@ -18,9 +18,11 @@ export function HeaderPill({
   tempC,
   wDesc,
   onRefresh,
+  showWeather,
   user,
   onLogout,
   onLogin,
+  onPreferencesClick,
 }: {
   time: string
   date: string
@@ -36,9 +38,11 @@ export function HeaderPill({
   tempC: number | null
   wDesc: string
   onRefresh: () => void
+  showWeather: boolean
   user: User | null | undefined
   onLogout: () => void
   onLogin: () => void
+  onPreferencesClick: () => void
 }) {
   return (
     <div className="header-pill">
@@ -49,39 +53,47 @@ export function HeaderPill({
         <span className="pill-sub">{weekday}</span>
       </div>
 
-      <div className="pill-divider" />
+      {showWeather && (
+        <>
+          <div className="pill-divider" />
 
-      <div className="pill-seg pill-location">
-        <span className="pill-sub pill-location-label" onClick={onLocationClick}>
-          {wCity}
-        </span>
-        <div className={'weather-edit' + (weatherEditOpen ? ' active' : '')}>
-          <input
-            type="text"
-            placeholder="city name"
-            value={cityInput}
-            onChange={(e) => onCityInputChange(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && onCitySave()}
-          />
-          <button onClick={onCitySave}>save</button>
-          <button className="cancel" onClick={onWeatherEditCancel}>
-            x
+          <div className="pill-seg pill-location">
+            <span className="pill-sub pill-location-label" onClick={onLocationClick}>
+              {wCity}
+            </span>
+            <div className={'weather-edit' + (weatherEditOpen ? ' active' : '')}>
+              <input
+                type="text"
+                placeholder="city name"
+                value={cityInput}
+                onChange={(e) => onCityInputChange(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && onCitySave()}
+              />
+              <button onClick={onCitySave}>save</button>
+              <button className="cancel" onClick={onWeatherEditCancel}>
+                x
+              </button>
+            </div>
+          </div>
+
+          <div className="pill-divider" />
+
+          <div className="pill-seg pill-weather">
+            <span className="pill-icon">{wIcon}</span>
+            <span className="pill-primary">{tempC === null ? '--°' : `${tempC}°C`}</span>
+            <span className="pill-sub">{wDesc}</span>
+          </div>
+
+          <div className="pill-divider" />
+
+          <button className="pill-action-btn" title="refresh weather" onClick={onRefresh}>
+            ⟳
           </button>
-        </div>
-      </div>
+        </>
+      )}
 
-      <div className="pill-divider" />
-
-      <div className="pill-seg pill-weather">
-        <span className="pill-icon">{wIcon}</span>
-        <span className="pill-primary">{tempC === null ? '--°' : `${tempC}°C`}</span>
-        <span className="pill-sub">{wDesc}</span>
-      </div>
-
-      <div className="pill-divider" />
-
-      <button className="pill-action-btn" title="refresh weather" onClick={onRefresh}>
-        ⟳
+      <button className="pill-action-btn" title="preferences" onClick={onPreferencesClick}>
+        <SettingsIcon />
       </button>
 
       {user ? (

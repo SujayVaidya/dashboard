@@ -331,6 +331,17 @@
 .modal-actions button.danger{color:#fff; background:var(--red); border-color:var(--red);}
 .modal-actions button.danger:hover{background:#c94848;}
 
+/* ---- preferences modal ---- */
+.prefs-modal{max-width:340px;}
+.prefs-list{display:flex; flex-direction:column; gap:4px;}
+.pref-row{
+  display:flex; align-items:center; justify-content:space-between; gap:12px;
+  padding:11px 2px; border-bottom:1px solid rgba(255,255,255,0.08);
+  font-family:var(--sans); font-size:clamp(12px, 0.13vw + 11.5px, 13.5px); color:var(--text); cursor:pointer;
+}
+.pref-row:last-child{border-bottom:none;}
+.pref-row input[type='checkbox']{width:17px; height:17px; accent-color:var(--coral); cursor:pointer; flex:none;}
+
 /* ---- auth modal ---- */
 .auth-modal{max-width:340px;}
 .auth-modal-message{
@@ -350,6 +361,7 @@
   margin-top:8px;
 }
 .home-root .content-left{flex:1 1 0; max-width:75%; min-width:0;}
+.home-root .content-left.full-width{max-width:100%;}
 .home-root .content-right{
   flex:0 0 25%; max-width:25%; min-width:280px;
   display:flex; flex-direction:column; gap:20px;
